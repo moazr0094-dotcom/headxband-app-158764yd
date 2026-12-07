@@ -187,7 +187,7 @@ svg.hrt{position:absolute;left:-30px;top:-30px;width:60px;height:60px;fill:#ff3b
 <header>
  <div class="brand"><svg class="i logo"><use href="#i-brain"/></svg><div><h1>Head X Band</h1><div class="sub">Technology for a More Independent Life</div></div></div>
  <svg class="hr-line" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 20h120l10-14 12 28 12-34 12 30 10-10h60l8-8 8 8h20l8 8 8-8h112"/></svg>
- <div class="hd-r"><div class="pill" id="sys"><svg class="i" style="font-size:20px"><use href="#i-ok"/></svg><span id="sysT">System Online</span></div>
+ <div class="hd-r"><div class="pill off" id="sys"><svg class="i" style="font-size:20px"><use href="#i-x"/></svg><span id="sysT">System OFF</span></div>
  <div class="clock"><b id="clk">--:--:--</b><span id="dt"></span></div></div>
 </header>
 
@@ -253,7 +253,7 @@ const FIREBASE_CONFIG = {apiKey:"AIzaSyBWfAQalVJu0tmMF02KihNgFzqZTpf5sKM",authDo
 const DB_PATH = "headxband";
 
 const $=id=>document.getElementById(id), G=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, P=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const S={hr:null,spo:null,fo:false,ro:false,lat:30.0444,lon:31.2357,gps:false,fix:true,fin:false,hb:{on:false,bat:null},wc:{on:false,bat:null},cmd:null};
+const S={hr:null,spo:null,fo:false,ro:false,lat:26.5477,lon:31.6993,gps:false,fix:true,fin:false,hb:{on:false,bat:null},wc:{on:false,bat:null},cmd:null};
 let hist=[];try{hist=JSON.parse(G('hxb_h')||'[]')}catch(e){}
 let range=1,spH=[],live=[],lastH=0,lastRx=0,offEv=false,mapOn=G('hxb_map')==='1',first=true,lastMap=[0,0],evs=[],showAll=false,demo=false;
 
@@ -328,7 +328,7 @@ function apply(d){if(!d)return;if(!demo){lastRx=Date.now();offEv=false;status('o
 
 /* status pill */
 function status(k){const p=$('sys');p.className='pill'+(k==='on'?'':k==='demo'?' demo':' off');
- $('sysT').textContent=k==='on'?'System Online':k==='demo'?'Demo Mode':'Offline';
+ $('sysT').textContent=k==='on'?'System ON':k==='demo'?'Demo Mode':'System OFF';
  p.querySelector('use').setAttribute('href',k==='off'?'#i-x':'#i-ok')}
 
 /* demo */
@@ -369,7 +369,7 @@ try{const s=JSON.parse(G('hxb_cfg')||'null');if(s){cfg=s.cfg;path=s.path||DB_PAT
 if(cfg&&cfg.databaseURL&&G('hxb_h_ver')!=='real'){hist=[];P('hxb_h','[]');P('hxb_h_ver','real')}
 render();drawCh();drawSp();
 cfg&&cfg.databaseURL?connect(cfg,path):startDemo();
-setInterval(()=>{if(demo||!lastRx||Date.now()-lastRx<10000)return;S.hb.on=false;S.wc.on=false;S.fin=false;status('off');$('sysT').textContent='Device Offline';if(!offEv){offEv=true;ev('Device stopped sending data','bad')}render()},3000);
+setInterval(()=>{if(demo||!lastRx||Date.now()-lastRx<10000)return;S.hb.on=false;S.wc.on=false;S.fin=false;status('off');$('sysT').textContent='System OFF';if(!offEv){offEv=true;ev('Device stopped sending data','bad')}render()},3000);
 
 /* live ECG + pulsing heart (stylised from the BPM value) */
 const ec=$('ecg'),ex=ec.getContext('2d'),ht=$('hrt');let ew=0,eh=0,eb=[],ep=0,epl=0,et=0;const SPEED=80;let eacc=0,sm=0,bs=72,an=8000,ast=0,ad=1,aa=0;
