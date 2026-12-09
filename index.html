@@ -224,7 +224,7 @@ svg.hrt{position:absolute;left:-30px;top:-30px;width:60px;height:60px;fill:#ff3b
  </div></section>
 
 <section class="card" id="map"><h3><svg class="i"><use href="#i-pin"/></svg>GPS Tracking</h3>
- <div class="mapbox" id="mb"><div class="mp"><div class="pin" id="mpin"><i></i><i></i><svg class="i"><use href="#i-pin"/></svg></div><button class="btn" id="lm">Show live map</button><div id="moff" style="display:none;direction:rtl;text-align:center;padding:0 18px;line-height:1.9"><div style="font-size:17px;font-weight:700;color:#ff5c7a">الجهاز غير متصل</div><div style="font-size:13px;opacity:.8;margin-top:8px">الخريطة هتظهر أول ما الـ Head Band يرجع يبعت بيانات</div></div></div><iframe id="mf" title="map" loading="lazy"></iframe></div>
+ <div class="mapbox" id="mb"><div class="mp"><div class="pin" id="mpin"><i></i><i></i><svg class="i"><use href="#i-pin"/></svg></div><button class="btn" id="lm">Show live map</button><div id="moff" style="display:none;direction:rtl;text-align:center;padding:0 18px;line-height:1.9"><div style="font-size:17px;font-weight:700;color:#ff5c7a">الكرسي مش موجود</div><div style="font-size:13px;opacity:.8;margin-top:8px">شغّل الكرسي وهتظهر الخريطة وتتبع موبايلك</div></div></div><iframe id="mf" title="map" loading="lazy"></iframe></div>
  <div class="coords"><div>Lat: <b id="la">--</b><br>Lon: <b id="lo">--</b></div><a class="btn" id="vm" target="_blank" rel="noopener"><svg class="i"><use href="#i-map"/></svg>View on Map</a></div></section>
 
 <section class="card" id="ai"><h3><svg class="i"><use href="#i-mic"/></svg>AI Assistant<span class="rdy">READY</span></h3>
@@ -302,7 +302,7 @@ function render(){
  $('cm').textContent=S.cmd??'--';
  $('la').textContent=S.gps?S.lat.toFixed(4)+'° '+(S.lat>=0?'N':'S')+(S.fix?'':' (last)'):(S.fix===false?'No GPS fix':'No GPS data');$('lo').textContent=S.gps?S.lon.toFixed(4)+'° '+(S.lon>=0?'E':'W'):'—';
  $('vm').href=`https://www.google.com/maps?q=${S.lat},${S.lon}`;
- {const online=demo||!!(S.hb.on||S.wc.on);
+ {const online=demo||!!S.wc.on;
   $('moff').style.display=online?'none':'block';
   $('mpin').style.display=online?'':'none';
   $('lm').style.display=online?'':'none';
