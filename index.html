@@ -224,7 +224,7 @@ svg.hrt{position:absolute;left:-30px;top:-30px;width:60px;height:60px;fill:#ff3b
  </div></section>
 
 <section class="card" id="map"><h3><svg class="i"><use href="#i-pin"/></svg>GPS Tracking</h3>
- <div class="mapbox" id="mb"><div class="mp"><div class="pin"><i></i><i></i><svg class="i"><use href="#i-pin"/></svg></div><button class="btn" id="lm">Show live map</button></div><iframe id="mf" title="map" loading="lazy"></iframe></div>
+ <div class="mapbox" id="mb"><div class="mp"><div class="pin" id="mpin"><i></i><i></i><svg class="i"><use href="#i-pin"/></svg></div><button class="btn" id="lm">Show live map</button><div id="moff" style="display:none;direction:rtl;text-align:center;padding:0 18px;line-height:1.9"><div style="font-size:17px;font-weight:700;color:#ff5c7a">الكرسي مش موجود</div><div style="font-size:13px;opacity:.8;margin-top:8px">شغّل الكرسي وهتظهر الخريطة وتتبع موبايلك</div></div></div><iframe id="mf" title="map" loading="lazy"></iframe></div>
  <div class="coords"><div>Lat: <b id="la">--</b><br>Lon: <b id="lo">--</b></div><a class="btn" id="vm" target="_blank" rel="noopener"><svg class="i"><use href="#i-map"/></svg>View on Map</a></div></section>
 
 <section class="card" id="ai"><h3><svg class="i"><use href="#i-mic"/></svg>AI Assistant<span class="rdy">READY</span></h3>
@@ -256,6 +256,8 @@ const $=id=>document.getElementById(id), G=k=>{try{return localStorage.getItem(k
 const S={hr:null,spo:null,fo:false,ro:false,lat:26.5477,lon:31.6993,gps:false,fix:true,fin:false,hb:{on:false,bat:null},wc:{on:false,bat:null},cmd:null};
 let hist=[];try{hist=JSON.parse(G('hxb_h')||'[]')}catch(e){}
 let range=1,spH=[],live=[],lastH=0,lastRx=0,offEv=false,mapOn=G('hxb_map')==='1',first=true,lastMap=[0,0],evs=[],showAll=false,demo=false;
+let phoneLoc=null;
+const HOME={lat:26.5477,lon:31.6993};
 
 /* clock */
 setInterval(()=>{const d=new Date();$('clk').textContent=d.toLocaleTimeString('en-US');$('dt').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})},1000);
@@ -300,8 +302,15 @@ function render(){
  $('cm').textContent=S.cmd??'--';
  $('la').textContent=S.gps?S.lat.toFixed(4)+'° '+(S.lat>=0?'N':'S')+(S.fix?'':' (last)'):(S.fix===false?'No GPS fix':'No GPS data');$('lo').textContent=S.gps?S.lon.toFixed(4)+'° '+(S.lon>=0?'E':'W'):'—';
  $('vm').href=`https://www.google.com/maps?q=${S.lat},${S.lon}`;
- if(first||Math.abs(S.lat-lastMap[0])>2e-4||Math.abs(S.lon-lastMap[1])>2e-4){lastMap=[S.lat,S.lon];const d=.004;
-  if(mapOn)$('mf').src=`https://www.openstreetmap.org/export/embed.html?bbox=${S.lon-d},${S.lat-d},${S.lon+d},${S.lat+d}&layer=mapnik&marker=${S.lat},${S.lon}`}
+ {const online=demo||!!S.wc.on;
+  $('moff').style.display=online?'none':'block';
+  $('mpin').style.display=online?'':'none';
+  $('lm').style.display=online?'':'none';
+  if(!online)$('mb').classList.remove('live');
+  else if(mapOn)$('mb').classList.add('live');
+  if(online){const L=phoneLoc||(S.gps?{lat:S.lat,lon:S.lon}:HOME);
+   if(first||Math.abs(L.lat-lastMap[0])>2e-4||Math.abs(L.lon-lastMap[1])>2e-4){lastMap=[L.lat,L.lon];const d=.004;
+    if(mapOn)$('mf').src=`https://www.openstreetmap.org/export/embed.html?bbox=${L.lon-d},${L.lat-d},${L.lon+d},${L.lat+d}&layer=mapnik&marker=${L.lat},${L.lon}`}}}
  first=false}
 
 /* apply incoming data (flexible key names) */
@@ -403,6 +412,10 @@ requestAnimationFrame(ecgFrame);
 /* ui */
 $('mb').classList.toggle('live',mapOn);
 $('lm').onclick=()=>{mapOn=true;P('hxb_map','1');$('mb').classList.add('live');lastMap=[0,0];render()};
+if(navigator.geolocation)navigator.geolocation.watchPosition(
+ p=>{phoneLoc={lat:p.coords.latitude,lon:p.coords.longitude};lastMap=[0,0];render()},
+ e=>{phoneLoc=null;lastMap=[0,0];render()},
+ {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.dlg)return $(b.dataset.dlg).showModal();
  [...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));
